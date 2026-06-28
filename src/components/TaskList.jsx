@@ -9,7 +9,7 @@ function TaskList({ tasks, onEdit, onDelete, onToggleImportant }) {
     <div>
       {tasks.map((task) => (
         <TaskItem
-          key={task.id}
+          key={task._id}
           task={task}
           onEdit={onEdit}
           onDelete={onDelete}

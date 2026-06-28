@@ -1,21 +1,34 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
 import AddTaskButton from './components/AddTaskButton'
 import TaskList from './components/TaskList'
 import TaskModal from './components/TaskModal'
+import * as api from './api'
 
 function App() {
-  const [tasks, setTasks] = useState([
-    { id: 1, title: 'Task 1', status: 'Pending', description: '', important: false },
-    { id: 2, title: 'Task 2', status: 'Completed', description: '', important: true },
-    { id: 3, title: 'Task 3', status: 'Pending', description: '', important: false },
-  ])
-
+  const [tasks, setTasks] = useState([])
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [activePage, setActivePage] = useState('Dashboard')
+  const [loading, setLoading] = useState(true)
+
+  // Fetch tasks from backend on first load
+  useEffect(() => {
+    fetchTasks()
+  }, [])
+
+  const fetchTasks = async () => {
+    try {
+      const res = await api.getTasks()
+      setTasks(res.data)
+    } catch (err) {
+      console.error('Error fetching tasks:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleAddClick = () => {
     setEditingTask(null)
@@ -23,29 +36,42 @@ function App() {
   }
 
   const handleEditClick = (id) => {
-    const task = tasks.find((t) => t.id === id)
+    const task = tasks.find((t) => t._id === id)
     setEditingTask(task)
     setIsModalOpen(true)
   }
 
-  const handleSaveTask = (taskData) => {
-    if (editingTask) {
-      setTasks(tasks.map((t) => (t.id === taskData.id ? taskData : t)))
-    } else {
-      setTasks([...tasks, taskData])
+  const handleSaveTask = async (taskData) => {
+    try {
+      if (editingTask) {
+        const res = await api.updateTask(editingTask._id, taskData)
+        setTasks(tasks.map((t) => (t._id === editingTask._id ? res.data : t)))
+      } else {
+        const res = await api.createTask(taskData)
+        setTasks([res.data, ...tasks])
+      }
+    } catch (err) {
+      console.error('Error saving task:', err)
     }
   }
 
-  const handleDelete = (id) => {
-    setTasks(tasks.filter((task) => task.id !== id))
+  const handleDelete = async (id) => {
+    try {
+      await api.deleteTask(id)
+      setTasks(tasks.filter((task) => task._id !== id))
+    } catch (err) {
+      console.error('Error deleting task:', err)
+    }
   }
 
-  const handleToggleImportant = (id) => {
-    setTasks(
-      tasks.map((task) =>
-        task.id === id ? { ...task, important: !task.important } : task
-      )
-    )
+  const handleToggleImportant = async (id) => {
+    const task = tasks.find((t) => t._id === id)
+    try {
+      const res = await api.updateTask(id, { important: !task.important })
+      setTasks(tasks.map((t) => (t._id === id ? res.data : t)))
+    } catch (err) {
+      console.error('Error updating task:', err)
+    }
   }
 
   const filteredTasks = tasks
@@ -64,6 +90,8 @@ function App() {
               <h2 className="text-xl font-semibold mb-2">Settings</h2>
               <p>Settings page coming soon.</p>
             </div>
+          ) : loading ? (
+            <p className="text-gray-500">Loading tasks...</p>
           ) : (
             <>
               <AddTaskButton onClick={handleAddClick} />

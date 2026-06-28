@@ -5,7 +5,7 @@ function TaskItem({ task, onEdit, onDelete, onToggleImportant }) {
     <div className="flex items-center justify-between bg-white border border-gray-200 rounded-lg px-4 py-3 mb-3">
       <div className="flex items-center gap-3">
         <button
-          onClick={() => onToggleImportant(task.id)}
+          onClick={() => onToggleImportant(task._id)}
           className="text-lg"
           title="Mark as important"
         >
@@ -26,13 +26,13 @@ function TaskItem({ task, onEdit, onDelete, onToggleImportant }) {
         </span>
 
         <button
-          onClick={() => onEdit(task.id)}
+          onClick={() => onEdit(task._id)}
           className="text-sm text-blue-600 hover:underline"
         >
           Edit
         </button>
         <button
-          onClick={() => onDelete(task.id)}
+          onClick={() => onDelete(task._id)}
           className="text-sm text-red-600 hover:underline"
         >
           Delete
