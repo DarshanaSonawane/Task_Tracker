@@ -26,3 +26,9 @@ dist-ssr
 
 node_modules
 .env
+
+node_modules
+.env
+Backend/.env
+Backend/node_modules
+dist
